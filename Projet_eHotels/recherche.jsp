@@ -48,12 +48,13 @@
              "WHERE h.city = ? AND h.rating >= ? AND r.capacity >= ? AND r.price <= ? AND r.superficie >= ? " +
              "AND CAST(r.room_number AS VARCHAR) NOT IN (" +
              "    SELECT CAST(res.room_number AS VARCHAR) FROM reservation res " +
-             "    WHERE res.start_date < ? AND res.end_date > ?" +
+             "    WHERE res.hotel_number = h.hotel_number AND res.start_date < ? AND res.end_date > ?" +
              ")";
                     
                     // Si une chaîne spécifique est choisie
-                    if (!"Tous".equals(chain)) {
-                        sql += " AND h.chain_name = '" + chain + "'";
+                    boolean byChain = chain != null && !"Tous".equals(chain);
+                    if (byChain) {
+                        sql += " AND h.chain_name = ?";
                     }
 
                     PreparedStatement stmt = conn.prepareStatement(sql);
@@ -66,6 +67,7 @@
                     // On injecte les dates pour la sous-requête (Attention à l'ordre : Fin d'abord, Début ensuite)
                     stmt.setDate(6, Date.valueOf(dateEnd));
                     stmt.setDate(7, Date.valueOf(dateStart));
+                    if (byChain) stmt.setString(8, chain);
 
                     ResultSet rs = stmt.executeQuery();
                     boolean found = false;
@@ -73,16 +75,16 @@
                     while(rs.next()) {
                         found = true;
                         out.println("<tr>");
-                        out.println("<td>" + rs.getString("name") + "</td>");
-                        out.println("<td>" + rs.getString("city") + "</td>");
-                        out.println("<td>" + rs.getString("chain_name") + "</td>");
+                        out.println("<td>" + esc(rs.getString("name")) + "</td>");
+                        out.println("<td>" + esc(rs.getString("city")) + "</td>");
+                        out.println("<td>" + esc(rs.getString("chain_name")) + "</td>");
                         out.println("<td>" + rs.getInt("rating") + "⭐</td>");
-                        out.println("<td>" + rs.getString("room_number") + "</td>");
+                        out.println("<td>" + esc(rs.getString("room_number")) + "</td>");
                         out.println("<td>" + rs.getDouble("price") + "$</td>");
                         out.println("<td>" + rs.getInt("superficie") + "m²</td>");
                         
                         // On passe start et end dans l'URL pour reservation.jsp
-                        out.println("<td><a href='reservation.jsp?hotel="+rs.getString("name")+"&room="+rs.getString("room_number")+"&start="+dateStart+"&end="+dateEnd+"'>Réserver</a></td>");
+                        out.println("<td><a href='reservation.jsp?hotel="+param(rs.getString("name"))+"&room="+param(rs.getString("room_number"))+"&start="+param(dateStart)+"&end="+param(dateEnd)+"'>Réserver</a></td>");
                         
                         out.println("</tr>");
                     }
@@ -93,7 +95,7 @@
                     
                     conn.close();
                 } catch(Exception e) { 
-                    out.println("<tr><td colspan='8' style='color:red;'>Erreur : " + e.getMessage() + "</td></tr>"); 
+                    out.println("<tr><td colspan='8' style='color:red;'>Erreur : " + esc(e.getMessage()) + "</td></tr>"); 
                 }
             } else {
                 out.println("<tr><td colspan='8' style='color:red;'>Erreur : Veuillez sélectionner des dates valides.</td></tr>");

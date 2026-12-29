@@ -75,13 +75,20 @@
             try {
                 if ("del_room".equals(action)) {
                     // CORRECTION ICI : On enlève les apostrophes simples autour du numéro de chambre pour l'envoyer comme Integer
-                    conn.createStatement().executeUpdate("DELETE FROM hotel_room WHERE room_number = " + request.getParameter("room") + " AND hotel_number = " + request.getParameter("hotel"));
+                    PreparedStatement ps = conn.prepareStatement("DELETE FROM hotel_room WHERE room_number = ? AND hotel_number = ?");
+                    ps.setInt(1, Integer.parseInt(request.getParameter("room")));
+                    ps.setInt(2, Integer.parseInt(request.getParameter("hotel")));
+                    ps.executeUpdate();
                     out.println("<p style='color:green;'>✅ Chambre supprimée.</p>");
                 } else if ("del_hotel".equals(action)) {
-                    conn.createStatement().executeUpdate("DELETE FROM hotel WHERE hotel_number = " + request.getParameter("hotel"));
+                    PreparedStatement ps = conn.prepareStatement("DELETE FROM hotel WHERE hotel_number = ?");
+                    ps.setInt(1, Integer.parseInt(request.getParameter("hotel")));
+                    ps.executeUpdate();
                     out.println("<p style='color:green;'>✅ Hôtel supprimé.</p>");
                 } else if ("del_chain".equals(action)) {
-                    conn.createStatement().executeUpdate("DELETE FROM hotel_chain WHERE chain_number = " + request.getParameter("chain"));
+                    PreparedStatement ps = conn.prepareStatement("DELETE FROM hotel_chain WHERE chain_number = ?");
+                    ps.setInt(1, Integer.parseInt(request.getParameter("chain")));
+                    ps.executeUpdate();
                     out.println("<p style='color:green;'>✅ Chaîne supprimée.</p>");
                 }
             } catch(SQLException ex) {
@@ -116,7 +123,7 @@
                     out.println("<p style='color:green;'>✅ Chambre ajoutée.</p>");
                 }
             } catch(SQLException ex) {
-                out.println("<p style='color:red;'>Erreur lors de l'ajout : " + ex.getMessage() + "</p>");
+                out.println("<p style='color:red;'>Erreur lors de l'ajout : " + esc(ex.getMessage()) + "</p>");
             }
     %>
 
@@ -135,7 +142,7 @@
                 <%
                     ResultSet rsC = conn.createStatement().executeQuery("SELECT * FROM hotel_chain ORDER BY chain_number");
                     while(rsC.next()){
-                        out.println("<tr><td>" + rsC.getInt("chain_number") + "</td><td>" + rsC.getString("name") + "</td>");
+                        out.println("<tr><td>" + rsC.getInt("chain_number") + "</td><td>" + esc(rsC.getString("name")) + "</td>");
                         out.println("<td><a href='admin.jsp?action=del_chain&chain=" + rsC.getInt("chain_number") + "' class='btn-del' onclick=\"return confirm('Supprimer ?');\">X</a></td></tr>");
                     }
                 %>
@@ -158,7 +165,7 @@
                 <%
                     ResultSet rsH = conn.createStatement().executeQuery("SELECT * FROM hotel ORDER BY hotel_number");
                     while(rsH.next()){
-                        out.println("<tr><td>" + rsH.getInt("hotel_number") + "</td><td>" + rsH.getInt("chain_number") + "</td><td>" + rsH.getString("name") + "</td><td>" + rsH.getString("city") + "</td>");
+                        out.println("<tr><td>" + rsH.getInt("hotel_number") + "</td><td>" + rsH.getInt("chain_number") + "</td><td>" + esc(rsH.getString("name")) + "</td><td>" + esc(rsH.getString("city")) + "</td>");
                         out.println("<td><a href='admin.jsp?action=del_hotel&hotel=" + rsH.getInt("hotel_number") + "' class='btn-del' onclick=\"return confirm('Supprimer ?');\">X</a></td></tr>");
                     }
                 %>
@@ -190,7 +197,7 @@
     </div>
 
     <% 
-        } catch(Exception e) { out.println("<p style='color:red;'>Erreur globale : " + e.getMessage() + "</p>"); } 
+        } catch(Exception e) { out.println("<p style='color:red;'>Erreur globale : " + esc(e.getMessage()) + "</p>"); } 
         finally { if (conn != null) conn.close(); }
     %>
 </body>

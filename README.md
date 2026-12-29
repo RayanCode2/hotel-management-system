@@ -80,6 +80,8 @@ There are eight tables: the seven above and `reservation_archive`, which stores 
 | `vue_capacite_totale_hotel` | Total guest capacity of each hotel |
 | `vue_chambres_dispo_par_zone` | Number of unoccupied rooms per city |
 
+**Input handling:** values sent by users reach the database through prepared statements, and are escaped before being displayed.
+
 **Sample data:** 5 chains, 8 hotels, 80 rooms and 56 employees in six Canadian cities.
 
 ## Getting started
@@ -123,9 +125,7 @@ There are eight tables: the seven above and `reservation_archive`, which stores 
 This is a course project meant to run locally, not a production system.
 
 - The staff and admin passwords are hard-coded in the JSP files.
-- Some queries are built by concatenating request parameters, which allows SQL injection. They should all use prepared statements.
 - Cancellations and deletions run through GET links and have no CSRF protection.
-- The search excludes booked rooms by room number only, so a booking in one hotel can hide the same room number in another.
 - The functions `check_reservation_dates()` and `archive_deleted_reservation()` are defined, but the dump attaches no trigger to them. The `CHECK` constraint validates dates and the JSP pages do the archiving.
 
 **Next steps:** store hashed passwords in the database, separate the SQL from the pages with servlets and a data-access layer, and add automated tests.

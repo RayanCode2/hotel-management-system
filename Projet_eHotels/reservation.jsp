@@ -95,14 +95,14 @@
                     %>
                     <div class="success-msg">
                         <h2>✅ Réservation Confirmée !</h2>
-                        <p>Merci <strong><%= nom %></strong>.</p>
-                        <p>Chambre n°<strong><%= room %></strong> réservée avec succès.</p>
+                        <p>Merci <strong><%= esc(nom) %></strong>.</p>
+                        <p>Chambre n°<strong><%= esc(room) %></strong> réservée avec succès.</p>
                         <br><a href="index.html" style="text-decoration:none; color:#007BFF; font-weight:bold;">← Retour à l'accueil</a>
                     </div>
                     <%
                 }
             } catch (Exception e) {
-                out.println("<div style='color:red;'><strong>Erreur :</strong> " + e.getMessage() + "</div>");
+                out.println("<div style='color:red;'><strong>Erreur :</strong> " + esc(e.getMessage()) + "</div>");
             } finally {
                 if (conn != null) conn.close();
             }
@@ -110,17 +110,17 @@
             %>
             <h2>Finaliser votre séjour</h2>
             <div class="info-hotel">
-                Hôtel : <strong><%= hotelRaw %></strong><br>
-                Chambre : <strong><%= room %></strong><br>
-                Dates : <strong><%= startStr %></strong> au <strong><%= endStr %></strong>
+                Hôtel : <strong><%= esc(hotelRaw) %></strong><br>
+                Chambre : <strong><%= esc(room) %></strong><br>
+                Dates : <strong><%= esc(startStr) %></strong> au <strong><%= esc(endStr) %></strong>
             </div>
             
             <form action="reservation.jsp" method="POST">
                 <!-- On renvoie hotelRaw pour que la traduction se refasse au submit -->
-                <input type="hidden" name="hotel" value="<%= hotelRaw %>">
-                <input type="hidden" name="room" value="<%= room %>">
-                <input type="hidden" name="start" value="<%= startStr %>">
-                <input type="hidden" name="end" value="<%= endStr %>">
+                <input type="hidden" name="hotel" value="<%= esc(hotelRaw) %>">
+                <input type="hidden" name="room" value="<%= esc(room) %>">
+                <input type="hidden" name="start" value="<%= esc(startStr) %>">
+                <input type="hidden" name="end" value="<%= esc(endStr) %>">
                 <input type="hidden" name="action" value="confirm">
 
                 <label>Nom Complet :</label>

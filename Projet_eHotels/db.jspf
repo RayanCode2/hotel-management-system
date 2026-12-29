@@ -15,4 +15,15 @@
             env("EHOTELS_DB_USER", "postgres"),
             password);
     }
+
+    // Escapes text before it is written into a page, so that input can never become HTML.
+    private static String esc(Object value) {
+        if (value == null) return "";
+        return value.toString().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace("\"", "&quot;").replace("'", "&#39;");
+    }
+
+    private static String param(String value) {
+        return java.net.URLEncoder.encode(value == null ? "" : value, java.nio.charset.StandardCharsets.UTF_8);
+    }
 %>

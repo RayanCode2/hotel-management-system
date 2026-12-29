@@ -203,8 +203,8 @@
                 <tr>
                     <td>#<%= rsTable.getInt("reservation_id") %></td>
                     <td><span class="<%= "EN ATTENTE".equals(s) ? "badge-attente" : "badge-occupe" %>"><%= s %></span></td>
-                    <td><%= rsTable.getString("full_name") %></td>
-                    <td><%= rsTable.getString("room_number") %></td>
+                    <td><%= esc(rsTable.getString("full_name")) %></td>
+                    <td><%= esc(rsTable.getString("room_number")) %></td>
                     <td><%= rsTable.getDate("start_date") %></td>
                     <td><%= rsTable.getDate("end_date") %></td>
                     <td>
@@ -215,7 +215,7 @@
                                     <option value="">Employé...</option>
                                     <% 
                                         ResultSet rsE = conn.createStatement().executeQuery("SELECT employee_id, full_name, role FROM employee WHERE hotel_number = " + loggedHotel + " AND role IN ('Réceptionniste', 'Gérant')");
-                                        while(rsE.next()) { out.println("<option value='"+rsE.getInt(1)+"'>"+rsE.getString(2)+" ("+rsE.getString(3)+")</option>"); }
+                                        while(rsE.next()) { out.println("<option value='"+rsE.getInt(1)+"'>"+esc(rsE.getString(2))+" ("+esc(rsE.getString(3))+")</option>"); }
                                     %>
                                 </select>
                                 <button type="submit" class="btn-checkin">Check-in</button>
@@ -259,7 +259,7 @@
                             <option value="">-- Choisir --</option>
                             <%
                                 ResultSet rsR = conn.createStatement().executeQuery("SELECT room_number FROM hotel_room WHERE hotel_number = " + loggedHotel);
-                                while(rsR.next()){ out.println("<option value='"+rsR.getString(1)+"'>Chambre "+rsR.getString(1)+"</option>"); }
+                                while(rsR.next()){ out.println("<option value='"+esc(rsR.getString(1))+"'>Chambre "+esc(rsR.getString(1))+"</option>"); }
                             %>
                         </select>
                     </div>
@@ -275,7 +275,7 @@
                             <option value="">-- Qui êtes-vous ? --</option>
                             <%
                                 ResultSet rsE2 = conn.createStatement().executeQuery("SELECT employee_id, full_name FROM employee WHERE hotel_number = " + loggedHotel + " AND role IN ('Réceptionniste', 'Gérant')");
-                                while(rsE2.next()){ out.println("<option value='"+rsE2.getInt(1)+"'>"+rsE2.getString(2)+"</option>"); }
+                                while(rsE2.next()){ out.println("<option value='"+rsE2.getInt(1)+"'>"+esc(rsE2.getString(2))+"</option>"); }
                             %>
                         </select>
                     </div>
@@ -286,7 +286,7 @@
         </div>
 
         <% 
-            } catch(Exception e) { out.println("Erreur : " + e.getMessage()); } 
+            } catch(Exception e) { out.println("Erreur : " + esc(e.getMessage())); } 
             finally { if (conn != null) conn.close(); }
         %>
     <% } %>
