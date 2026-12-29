@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.sql.*" %>
+<%@ include file="db.jspf" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -40,7 +41,7 @@
             if (dateStart != null && dateEnd != null) {
                 try {
                     Class.forName("org.postgresql.Driver");
-                    Connection conn = DriverManager.getConnection("jdbc:postgresql://localhost:5432/postgres", "postgres", "REMOVED");
+                    Connection conn = openConnection();
 
                     // LA REQUÊTE MISE À JOUR : Ajout du "NOT IN" pour vérifier la disponibilité
                     String sql = "SELECT h.*, r.* FROM hotel h JOIN hotel_room r ON h.hotel_number = r.hotel_number " +

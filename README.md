@@ -38,6 +38,7 @@ flowchart LR
 | `reservation.jsp` | Booking form and confirmation |
 | `employe.jsp` | Front desk: reservations, check-in, walk-ins, cancellations |
 | `admin.jsp` | Management of chains, hotels and rooms |
+| `db.jspf` | Database connection, configured by environment variables |
 | `database.sql` | Full dump: schema, functions, views, indexes and sample data |
 
 The JSP pages and `index.html` are in `Projet_eHotels/`.
@@ -100,7 +101,13 @@ There are eight tables: the seven above and `reservation_archive`, which stores 
 
    Use `psql` rather than the pgAdmin Query Tool, which cannot run the `COPY ... FROM stdin` blocks in the dump. On PostgreSQL 16 or earlier, the `transaction_timeout` error can be ignored.
 
-3. **Set your database password** in the `DriverManager.getConnection(...)` call of the four JSP files.
+3. **Provide the database password** through an environment variable, in the terminal that will start Tomcat.
+
+   ```bash
+   export EHOTELS_DB_PASSWORD="your-password"
+   ```
+
+   `EHOTELS_DB_URL` and `EHOTELS_DB_USER` are optional. They default to `jdbc:postgresql://localhost:5432/postgres` and `postgres`.
 
 4. **Deploy to Tomcat**
 
@@ -109,19 +116,19 @@ There are eight tables: the seven above and `reservation_archive`, which stores 
    cp Projet_eHotels/WEB_INF/lib/postgresql-42.7.10.jar "$CATALINA_HOME/lib/"
    ```
 
-5. **Start Tomcat** and open <http://localhost:8080/Projet_eHotels/index.html>.
+5. **Start Tomcat** with `"$CATALINA_HOME/bin/startup.sh"` and open <http://localhost:8080/Projet_eHotels/index.html>.
 
 ## Known limitations
 
 This is a course project meant to run locally, not a production system.
 
-- Database credentials and the staff and admin passwords are hard-coded in the JSP files.
+- The staff and admin passwords are hard-coded in the JSP files.
 - Some queries are built by concatenating request parameters, which allows SQL injection. They should all use prepared statements.
 - Cancellations and deletions run through GET links and have no CSRF protection.
 - The search excludes booked rooms by room number only, so a booking in one hotel can hide the same room number in another.
 - The functions `check_reservation_dates()` and `archive_deleted_reservation()` are defined, but the dump attaches no trigger to them. The `CHECK` constraint validates dates and the JSP pages do the archiving.
 
-**Next steps:** move the configuration out of the code, hash passwords, separate the SQL from the pages with servlets and a data-access layer, and add automated tests.
+**Next steps:** store hashed passwords in the database, separate the SQL from the pages with servlets and a data-access layer, and add automated tests.
 
 ## Author
 

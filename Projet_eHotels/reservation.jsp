@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.sql.*" %>
+<%@ include file="db.jspf" %>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -52,7 +53,7 @@
             Connection conn = null;
             try {
                 Class.forName("org.postgresql.Driver");
-                conn = DriverManager.getConnection("jdbc:postgresql://localhost:5432/postgres", "postgres", "REMOVED");
+                conn = openConnection();
                 
                 // --- ÉTAPE 0 : VÉRIFICATION DES CONFLITS ---
                 String sqlCheck = "SELECT COUNT(*) FROM reservation WHERE room_number = ? AND hotel_number = ? AND (start_date < ? AND end_date > ?)";

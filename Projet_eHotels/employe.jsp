@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.sql.*" %>
+<%@ include file="db.jspf" %>
 
 <%
     // --- 1. SÉCURITÉ ET SESSION ---
@@ -92,7 +93,7 @@
             Connection conn = null;
             try {
                 Class.forName("org.postgresql.Driver");
-                conn = DriverManager.getConnection("jdbc:postgresql://localhost:5432/postgres", "postgres", "REMOVED");
+                conn = openConnection();
 
                 // --- LOGIQUE ANNULATION (AVEC ARCHIVAGE) ---
                 if (request.getParameter("cancel_id") != null) {
